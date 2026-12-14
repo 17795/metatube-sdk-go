@@ -23,10 +23,11 @@ const (
 )
 
 type Engine struct {
-	db      *gorm.DB
-	name    string
-	timeout time.Duration
-	fetcher *fetch.Fetcher
+	db            *gorm.DB
+	name          string
+	timeout       time.Duration
+	fetcher       *fetch.Fetcher
+	summaryClient *http.Client
 	// Engine Logger
 	logger *log.Logger
 	// Name:Config Case-Insensitive Map
@@ -61,6 +62,7 @@ func New(db *gorm.DB, opts ...Option) *Engine {
 	for _, opt := range opts {
 		opt(engine)
 	}
+	engine.summaryClient = &http.Client{Timeout: engine.timeout}
 	return engine.init()
 }
 

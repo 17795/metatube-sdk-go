@@ -208,27 +208,24 @@ func (e *Engine) getMovieInfoFromDB(provider mt.MovieProvider, id string) (*mode
 }
 
 func (e *Engine) getMovieInfoWithCallback(provider mt.MovieProvider, id string, lazy bool, callback func() (*model.MovieInfo, error)) (info *model.MovieInfo, err error) {
-	defer func() {
-		// metadata validation check.
-		if err == nil && (info == nil || !info.IsValid()) {
-			err = mt.ErrIncompleteMetadata
-		}
-	}()
 	// Query DB first (by id).
 	if lazy {
 		if info, err = e.getMovieInfoFromDB(provider, id); err == nil && info.IsValid() {
 			return // ignore DB query error.
 		}
 	}
-	// delayed info auto-save.
-	defer func() {
-		if err == nil && info.IsValid() {
-			e.db.Clauses(clause.OnConflict{
-				UpdateAll: true,
-			}).Create(info) // ignore error
-		}
-	}()
-	return callback()
+	info, err = callback()
+	if err != nil {
+		return info, err
+	}
+	if info == nil || !info.IsValid() {
+		return info, mt.ErrIncompleteMetadata
+	}
+	if info.Summary == "" {
+		e.fillMovieSummary(info)
+	}
+	e.db.Clauses(clause.OnConflict{UpdateAll: true}).Create(info) // ignore error
+	return info, nil
 }
 
 func (e *Engine) getMovieInfoByProviderID(provider mt.MovieProvider, id string, lazy bool) (*model.MovieInfo, error) {
