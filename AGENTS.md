@@ -89,6 +89,15 @@ Comments are there to make the code easier to understand, so keep them short and
 
 - Don't credit AI tools in commits or pull requests: no `Co-Authored-By` trailer for an AI in commit messages, and no "Generated with ..." line in PR descriptions.
 
+### Personal fork (`17795/metatube-sdk-go`)
+
+- `origin` is the personal fork. `upstream` is `metatube-community/metatube-sdk-go`.
+- Keep `main` aligned with `upstream/main` using fast-forward updates only. Merge `main` into `personal` with a normal merge to preserve upstream history.
+- `personal` is the long-lived branch for local customizations and Docker builds. Branch from it for new work using `feature/<topic>` or `fix/<topic>`.
+- Review and test each change, then squash-merge it into `personal` as one commit. Small changes can be merged locally. For a fork PR, target `17795/metatube-sdk-go:personal`.
+- For contributions to the upstream project, start a separate branch from an up-to-date `main` and include only the intended upstream changes.
+- Pushing `personal` publishes `ghcr.io/17795/metatube-server:personal` and a `sha-<short SHA>` tag through Personal Docker. Use the SHA tag for rollback. NAS deployment is a separate step.
+
 ### Commits
 
 - PRs are squash-merged, so commit messages need no fixed format; a plain verb phrase is fine, e.g., `Add sample video to KIN8`.
