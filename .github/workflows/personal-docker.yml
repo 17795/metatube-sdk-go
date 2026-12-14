@@ -1,8 +1,6 @@
 name: Personal Docker
 
 on:
-  push:
-    branches: [personal]
   workflow_dispatch:
 
 permissions:
